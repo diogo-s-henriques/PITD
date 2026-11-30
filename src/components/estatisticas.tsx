@@ -401,7 +401,7 @@ export function OrigemMetas({ origens, total }: { origens: { nome: string; total
               />
             ))}
           </div>
-          <ul className="mt-3 space-y-1.5">
+          <ul className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">
             {origens.map((o, i) => (
               <li key={o.nome} className="flex items-start justify-between gap-3 text-[11px]">
                 <span className="flex min-w-0 items-start gap-1.5 text-ink-soft">
