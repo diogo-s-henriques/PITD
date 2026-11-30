@@ -197,8 +197,8 @@ export function Dimensoes({ grupos }: { grupos: Grupo[] }) {
 type Celula = { escola: string; dimensaoChave: string; total: number; preenchidos: number; metas: number };
 
 function corCelula(pct: number): string {
-  // Escala suave: o texto escuro mantém-se legível em todos os níveis.
-  const alfa = 0.06 + (pct / 100) * 0.42;
+  // Escala expandida e suave: cores mais contrastadas para melhor legibilidade.
+  const alfa = 0.10 + (pct / 100) * 0.55;
   return `rgba(0, 92, 141, ${alfa.toFixed(3)})`;
 }
 
@@ -277,7 +277,7 @@ export function MapaCalor({
                           style={{ background: corCelula(p), color: '#172b3a' }}
                         >
                           {Math.round(p)}%
-                          <span className="text-[9px] font-medium opacity-80">
+                          <span className="text-[10px] font-medium opacity-85">
                             {c.preenchidos}/{c.total}
                           </span>
                         </Link>
@@ -367,7 +367,7 @@ export function DistribuicaoDocentes({ grupos }: { grupos: Grupo[] }) {
             >
               <span
                 className="w-full rounded-t-[2px] bg-primary-200 transition-colors group-hover:bg-primary-500"
-                style={{ height: `${Math.max(6, (g.total / max) * 100)}%` }}
+                style={{ height: `${Math.max(8, (g.total / max) * 100)}%` }}
               />
             </Link>
           ))}
