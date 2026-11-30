@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { MetaBadge, PageHeader, Panel, PreenchimentoBadge } from '@/components/ui';
 import { FiltrosBarra } from '@/components/FiltrosBarra';
 import { plural, truncar } from '@/lib/format';
-import { carregarDados } from '@/lib/dados';
+import { carregarVisao } from '@/lib/visao';
 import {
   escolasDe,
   filtrarObjetivos,
@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
 export default async function ObjetivosPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   const sp = await searchParams;
   const filtros = parseFiltros(sp);
-  const { objetivos, docentes, dimensoes } = await carregarDados();
+  const { objetivos, docentes, dimensoes } = await carregarVisao();
   const escolas = escolasDe(objetivos);
   const todos = filtrarObjetivos(filtros, objetivos, dimensoes);
 

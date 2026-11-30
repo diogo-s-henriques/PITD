@@ -36,6 +36,21 @@ regenera o JSON e substitui o conteúdo das tabelas. O conjunto importado tem:
   apresenta percentagens de execução — apenas o estado de preenchimento e a existência de meta
   quantificada.
 
+## Acesso
+
+A entrada é feita por Google Sign-In, restrito ao domínio `iseclisboa.pt`, e só para as contas
+registadas na tabela `pitd_utilizadores`:
+
+- **DOCENTE** — vê apenas os objetivos associados ao seu registo. O email segue a regra
+  `primeironome.ultimonome@iseclisboa.pt`; quando dois docentes colidem, acrescenta-se o segundo
+  nome (`carlos.bruno.santos@…`, `carlos.manuel.santos@…`).
+- **VISUALIZADOR** — vê todos os processos, em modo de consulta. Contas iniciais:
+  `tania.carraquico@iseclisboa.pt` e `diogo.henriques@iseclisboa.pt`.
+
+As contas são semeadas por `npm run db:importar` (não sobrescreve papéis existentes). Para ativar o
+login é necessário definir `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` e autorizar o redirect
+`…/api/auth/google/callback` no Google Cloud Console (ver `.env.example`).
+
 ## Páginas
 
 | Rota | Conteúdo |

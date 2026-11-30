@@ -2,14 +2,14 @@ import Link from 'next/link';
 import { PageHeader, Panel } from '@/components/ui';
 import { BarList, Kpi } from '@/components/charts';
 import { numero, percentagem, plural } from '@/lib/format';
-import { carregarDados } from '@/lib/dados';
+import { carregarVisao } from '@/lib/visao';
 import { categoriasDe, porDimensao, resumo } from '@/lib/pitd';
 
 export const metadata = { title: 'Dimensões' };
 export const dynamic = 'force-dynamic';
 
 export default async function DimensoesPage() {
-  const { objetivos, dimensoes } = await carregarDados();
+  const { objetivos, dimensoes } = await carregarVisao();
   const r = resumo(objetivos);
   const grupos = porDimensao(objetivos, dimensoes);
 

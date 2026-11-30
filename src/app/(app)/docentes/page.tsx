@@ -3,7 +3,7 @@ import { PageHeader, Panel, ProgressBar } from '@/components/ui';
 import { FiltrosBarra } from '@/components/FiltrosBarra';
 import { Kpi } from '@/components/charts';
 import { normalizar, numero, percentagem, plural } from '@/lib/format';
-import { carregarDados } from '@/lib/dados';
+import { carregarVisao } from '@/lib/visao';
 import { escolasDe, porDocente, resumo, um, type RawParams } from '@/lib/pitd';
 
 export const metadata = { title: 'Docentes' };
@@ -15,7 +15,7 @@ export default async function DocentesPage({ searchParams }: { searchParams: Pro
   const escola = um(sp, 'escola');
   const ordenar = um(sp, 'ordenar');
 
-  const { docentes, objetivos } = await carregarDados();
+  const { docentes, objetivos } = await carregarVisao();
   const escolas = escolasDe(objetivos);
 
   let grupos = porDocente(objetivos);

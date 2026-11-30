@@ -1,10 +1,28 @@
 import Link from 'next/link';
-import { NAV } from '@/lib/nav';
+import { requireSessao } from '@/lib/auth';
+import { NAV, type NavGroup } from '@/lib/nav';
 import { Sidebar } from '@/components/Sidebar';
+import { iniciais } from '@/lib/format';
+import { sair } from '@/lib/actions/auth';
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
-  // O cabeçalho não depende de sessão: a aplicação é de consulta institucional.
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const sessao = await requireSessao();
   const alturaTopo = 58;
+
+  // Um docente não tem utilidade na lista de docentes (só se veria a si).
+  const grupos: NavGroup[] = NAV.map((grupo) => ({
+    ...grupo,
+    items: grupo.items.filter(
+      (item) => sessao.papel === 'VISUALIZADOR' || item.href !== '/docentes',
+    ),
+  })).filter((grupo) => grupo.items.length > 0);
+
+  const perfil =
+    sessao.papel === 'VISUALIZADOR'
+      ? 'Visualizador · todos os processos'
+      : sessao.escola
+        ? `Docente · ${sessao.escola}`
+        : 'Docente';
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -24,17 +42,26 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2.5 border-l border-white/20 pl-3">
                 <span
                   className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-xs font-semibold text-white"
                   aria-hidden
                 >
-                  IL
+                  {iniciais(sessao.nome)}
                 </span>
                 <div className="hidden leading-tight md:block">
-                  <div className="text-[13px] font-semibold text-white">ISEC Lisboa</div>
-                  <div className="max-w-[230px] truncate text-[11px] text-[#eaf2f8]">Objetivos dos docentes</div>
+                  <div className="text-[13px] font-semibold text-white">{sessao.nome}</div>
+                  <div className="max-w-[230px] truncate text-[11px] text-[#eaf2f8]">{perfil}</div>
                 </div>
+                <form action={sair}>
+                  <button
+                    type="submit"
+                    className="border border-white/25 px-2 py-1 text-xs font-semibold text-white transition-colors hover:bg-white/10"
+                    title="Terminar sessão"
+                  >
+                    Sair
+                  </button>
+                </form>
               </div>
             </div>
           </div>
@@ -47,7 +74,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           style={{ top: alturaTopo, height: `calc(100vh - ${alturaTopo}px)` }}
         >
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <Sidebar groups={NAV} />
+            <Sidebar groups={grupos} />
           </div>
           <div className="mt-auto flex-none border-t border-white/10 px-2.5 pb-0 pt-3 text-[10px] leading-relaxed text-[#b9c9ea]">
             <p className="font-semibold text-white/80">ISEC Lisboa</p>
@@ -59,7 +86,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <details className="mb-4 lg:hidden">
               <summary className="cursor-pointer border border-line bg-surface px-3 py-2 text-sm font-semibold">Menu</summary>
               <div className="border border-t-0 border-line bg-[linear-gradient(180deg,#204195_0%,#135caa_52%,#0b74bd_100%)] p-3">
-                <Sidebar groups={NAV} />
+                <Sidebar groups={grupos} />
               </div>
             </details>
             {children}

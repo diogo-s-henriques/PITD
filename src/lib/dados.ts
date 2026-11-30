@@ -1,27 +1,13 @@
 import { unstable_cache } from 'next/cache';
-import { neon } from '@neondatabase/serverless';
+import { obterSql } from './neon';
 import type { Dataset, Docente, Dimensao, Objetivo } from './pitd';
 
 type Linha = Record<string, unknown>;
 
 const texto = (valor: unknown) => (valor == null ? '' : String(valor));
 
-/** O driver HTTP não suporta `channel_binding`; removemos esse parâmetro. */
-function urlLimpa(ligacao: string): string {
-  return ligacao
-    .replace(/([?&])channel_binding=[^&]*/g, '$1')
-    .replace(/[?&]+$/, '');
-}
-
 async function lerDados(): Promise<Dataset> {
-  const ligacao = process.env.DATABASE_URL;
-  if (!ligacao) {
-    throw new Error(
-      'DATABASE_URL não está configurada. Define-a em .env.local (desenvolvimento) ou nas variáveis do projeto (Vercel).',
-    );
-  }
-
-  const sql = neon(urlLimpa(ligacao));
+  const sql = obterSql();
 
   const [linhasDimensoes, linhasDocentes, linhasObjetivos, linhasMeta] = await Promise.all([
     sql`select chave, nome from pitd_dimensoes order by ordem`,

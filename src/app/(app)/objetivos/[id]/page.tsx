@@ -9,21 +9,21 @@ import {
   PreenchimentoBadge,
 } from '@/components/ui';
 import { itensMeta } from '@/lib/format';
-import { carregarDados } from '@/lib/dados';
+import { carregarVisao } from '@/lib/visao';
 import { obterObjetivo, objetivoAnterior, objetivoSeguinte } from '@/lib/pitd';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { objetivos } = await carregarDados();
+  const { objetivos } = await carregarVisao();
   const objetivo = obterObjetivo(objetivos, id);
   return { title: objetivo ? `${objetivo.categoria || 'Objetivo'} · PITD` : 'Objetivo' };
 }
 
 export default async function ObjetivoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { objetivos } = await carregarDados();
+  const { objetivos } = await carregarVisao();
   const objetivo = obterObjetivo(objetivos, id);
   if (!objetivo) notFound();
 

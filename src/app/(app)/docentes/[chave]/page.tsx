@@ -10,21 +10,21 @@ import {
   ProgressBar,
 } from '@/components/ui';
 import { numero, percentagem, plural } from '@/lib/format';
-import { carregarDados } from '@/lib/dados';
+import { carregarVisao } from '@/lib/visao';
 import { obterDocente, porDimensao, resumo } from '@/lib/pitd';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ chave: string }> }) {
   const { chave } = await params;
-  const { docentes } = await carregarDados();
+  const { docentes } = await carregarVisao();
   const docente = obterDocente(docentes, chave);
   return { title: docente ? docente.nome : 'Docente' };
 }
 
 export default async function DocentePage({ params }: { params: Promise<{ chave: string }> }) {
   const { chave } = await params;
-  const { docentes, objetivos, dimensoes } = await carregarDados();
+  const { docentes, objetivos, dimensoes } = await carregarVisao();
   const docente = obterDocente(docentes, chave);
   if (!docente) notFound();
 

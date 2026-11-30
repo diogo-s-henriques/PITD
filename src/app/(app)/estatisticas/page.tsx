@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Badge, PageHeader, Panel, ProgressBar } from '@/components/ui';
 import { BarList, CHART, Donut, Kpi } from '@/components/charts';
 import { numero, percentagem, plural } from '@/lib/format';
-import { carregarDados } from '@/lib/dados';
+import { carregarVisao } from '@/lib/visao';
 import {
   categoriasDe,
   notasDea,
@@ -17,7 +17,7 @@ export const metadata = { title: 'Estatísticas' };
 export const dynamic = 'force-dynamic';
 
 export default async function EstatisticasPage() {
-  const { objetivos, dimensoes, docentes, meta } = await carregarDados();
+  const { objetivos, dimensoes, docentes, meta } = await carregarVisao();
   const r = resumo(objetivos);
   const dimensao = porDimensao(objetivos, dimensoes);
   const escolas = porEscola(objetivos);

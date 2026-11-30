@@ -1,0 +1,255 @@
+.page {
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  background: var(--auth-page-background, #ffffff);
+  font-family: inherit;
+}
+
+.banner {
+  flex: 0 0 auto;
+  width: 100%;
+  height: var(--auth-banner-height, 120px);
+  background-color: var(--auth-primary, #204195);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.body {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 48px 24px;
+}
+
+/* Com banda no topo, o conjunto sobe: mais espaço em baixo do que em cima. */
+.banner + .body {
+  padding-bottom: 132px;
+}
+
+.composition {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--auth-gap, 44px);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: var(--auth-logo-width, 122px);
+  transform: translateX(var(--auth-logo-shift, 182px));
+  animation: logoSlide var(--auth-logo-duration, 1800ms) var(--auth-ease, cubic-bezier(0.22, 1, 0.36, 1)) var(--auth-logo-delay, 350ms) both;
+  will-change: transform;
+}
+
+.logo img,
+.logo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.card,
+.card * {
+  box-sizing: border-box;
+}
+
+.card {
+  flex: 0 0 var(--auth-card-width, 320px);
+  width: var(--auth-card-width, 320px);
+  padding: 26px 24px 24px;
+  background: var(--auth-card-background, #ffffff);
+  border: 1px solid var(--auth-border, #e6ebf0);
+  border-radius: var(--auth-radius, 50px);
+  box-shadow: var(--auth-shadow);
+  opacity: 0;
+  transform: translateX(28px);
+  animation: cardIn var(--auth-card-duration, 1500ms) var(--auth-ease, cubic-bezier(0.22, 1, 0.36, 1)) var(--auth-card-delay, 900ms) both;
+  will-change: transform, opacity;
+}
+
+.googleButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--auth-primary, #204195);
+  border-radius: 999px;
+  background: var(--auth-primary, #204195);
+  color: var(--auth-button-text, #ffffff);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.googleButton:hover {
+  background: var(--auth-primary-hover, #172c64);
+  border-color: var(--auth-primary-hover, #172c64);
+  color: var(--auth-button-text, #ffffff);
+  text-decoration: none;
+}
+
+.googleButton:active {
+  transform: translateY(1px);
+}
+
+.googleButton:focus-visible {
+  outline: 2px solid var(--auth-focus, #0085ca);
+  outline-offset: 3px;
+}
+
+.googleIcon {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.googleIcon svg,
+.googleIcon img {
+  display: block;
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+}
+
+.note {
+  margin: 16px 0 0;
+  color: var(--auth-note, #748594);
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.quickAccess {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--auth-border, #e6ebf0);
+  text-align: center;
+}
+
+.quickAccessCorner {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 10;
+  text-align: left;
+}
+
+.error {
+  margin: 12px 0 0;
+  color: var(--auth-error, #a0352c);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+}
+
+@keyframes logoSlide {
+  from {
+    transform: translateX(var(--auth-logo-shift, 182px));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .banner {
+    height: calc(var(--auth-banner-height, 120px) * 0.66);
+  }
+
+  .body {
+    padding: 32px 24px;
+  }
+
+  .banner + .body {
+    padding-bottom: 76px;
+  }
+
+  .composition {
+    flex-direction: column;
+    gap: var(--auth-gap-mobile, 28px);
+    width: min(100%, var(--auth-card-width-mobile, 330px));
+  }
+
+  .logo {
+    width: calc(var(--auth-logo-width, 122px) * 0.918);
+    transform: translateY(var(--auth-logo-shift-mobile, 79px));
+    animation-name: logoRise;
+    animation-duration: var(--auth-logo-duration, 1800ms);
+    animation-delay: var(--auth-logo-delay, 350ms);
+  }
+
+  .card {
+    flex: 0 0 auto;
+    width: 100%;
+    padding: 24px 22px 22px;
+    transform: translateY(18px);
+    animation-name: cardRise;
+    animation-duration: var(--auth-card-duration, 1500ms);
+    animation-delay: var(--auth-card-delay, 900ms);
+  }
+
+  .quickAccessCorner {
+    left: 12px;
+    bottom: 12px;
+  }
+}
+
+@keyframes logoRise {
+  from {
+    transform: translateY(var(--auth-logo-shift-mobile, 79px));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardRise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo,
+  .card {
+    animation: none;
+    transform: none;
+    opacity: 1;
+    will-change: auto;
+  }
+}

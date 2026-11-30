@@ -1,0 +1,5 @@
+/* Layout, animações e cores vêm do componente EntradaAuth (foglio próprio).
+   Aqui fica apenas o que é específico desta aplicação. */
+.page {
+  background: #ffffff;
+}

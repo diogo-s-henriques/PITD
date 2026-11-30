@@ -71,6 +71,25 @@ async function criarSchema() {
     importado_em timestamptz not null
   )`;
 
+  // Acesso: uma conta por docente (email institucional) e os visualizadores.
+  await sql`create table if not exists pitd_utilizadores (
+    email text primary key,
+    nome text not null,
+    papel text not null default 'DOCENTE',
+    docente_chave text,
+    ativo boolean not null default true,
+    criado_em timestamptz not null default now()
+  )`;
+
+  await sql`create table if not exists pitd_sessoes (
+    token_hash text primary key,
+    email text not null references pitd_utilizadores(email) on delete cascade,
+    expira_em timestamptz not null,
+    criado_em timestamptz not null default now()
+  )`;
+
+  await sql`create index if not exists pitd_sessoes_email_idx on pitd_sessoes (email)`;
+
   await sql`create index if not exists pitd_objetivos_docente_idx on pitd_objetivos (docente_chave)`;
   await sql`create index if not exists pitd_objetivos_dimensao_idx on pitd_objetivos (dimensao)`;
   await sql`create index if not exists pitd_objetivos_escola_idx on pitd_objetivos (escola)`;
@@ -95,6 +114,88 @@ async function inserir(tabela, colunas, linhas) {
       parametros,
     );
   }
+}
+
+const PARTICULAS = new Set(['de', 'da', 'do', 'dos', 'das', 'e']);
+
+function partesNome(nome) {
+  return nome
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z ]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter((parte) => parte && !PARTICULAS.has(parte));
+}
+
+/**
+ * Email institucional: primeironome.ultimonome@iseclisboa.pt. Em caso de
+ * colisão (dois docentes com o mesmo primeiro e último nome), acrescenta-se o
+ * segundo nome: primeironome.segundonome.ultimonome@iseclisboa.pt.
+ */
+function gerarEmails(docentes) {
+  const bases = docentes.map((d) => {
+    const partes = partesNome(d.nome);
+    return { docente: d, partes, base: `${partes[0]}.${partes[partes.length - 1]}` };
+  });
+  const contagem = new Map();
+  for (const { base } of bases) contagem.set(base, (contagem.get(base) ?? 0) + 1);
+
+  const usados = new Set();
+  return bases.map(({ docente, partes, base }) => {
+    const ultimo = partes[partes.length - 1];
+    let local = contagem.get(base) > 1 && partes.length > 2 ? `${partes[0]}.${partes[1]}.${ultimo}` : base;
+    let sufixo = 2;
+    while (usados.has(local)) local = `${base}${sufixo++}`;
+    usados.add(local);
+    return { email: `${local}@iseclisboa.pt`, nome: docente.nome, docenteChave: docente.chave };
+  });
+}
+
+// Contas com acesso de leitura a todos os processos (não são docentes do PITD).
+const VISUALIZADORES = [
+  { email: 'tania.carraquico@iseclisboa.pt', nome: 'Tânia Carraquico' },
+  { email: 'diogo.henriques@iseclisboa.pt', nome: 'Diogo Henriques' },
+];
+
+async function semearUtilizadores(sql) {
+  const docentes = gerarEmails(dados.docentes).map((d) => ({ ...d, papel: 'DOCENTE' }));
+  const visualizadores = VISUALIZADORES.map((v) => ({
+    email: v.email,
+    nome: v.nome,
+    docenteChave: null,
+    papel: 'VISUALIZADOR',
+  }));
+
+  const contas = [...docentes, ...visualizadores];
+  const porBloco = 20;
+
+  for (let inicio = 0; inicio < contas.length; inicio += porBloco) {
+    const bloco = contas.slice(inicio, inicio + porBloco);
+    const parametros = [];
+    const marcadores = bloco.map((conta) => {
+      const valores = [conta.email, conta.nome, conta.papel, conta.docenteChave];
+      return `(${valores
+        .map((valor) => {
+          parametros.push(valor);
+          return `$${parametros.length}`;
+        })
+        .join(',')})`;
+    });
+
+    await sql.query(
+      `insert into pitd_utilizadores (email, nome, papel, docente_chave)
+       values ${marcadores.join(',')}
+       on conflict (email) do update set
+         nome = excluded.nome,
+         docente_chave = excluded.docente_chave,
+         papel = case when pitd_utilizadores.papel = 'VISUALIZADOR' then 'VISUALIZADOR' else excluded.papel end`,
+      parametros,
+    );
+  }
+
+  return docentes.length;
 }
 
 async function principal() {
@@ -170,11 +271,18 @@ async function principal() {
     on conflict (id) do update
       set fonte = excluded.fonte, folha = excluded.folha, importado_em = excluded.importado_em`;
 
+  const totalContas = await semearUtilizadores(sql);
+
   const [{ total }] = await sql`select count(*)::int as total from pitd_objetivos`;
   const [{ docentes }] = await sql`select count(*)::int as docentes from pitd_docentes`;
   const [{ dimensoes }] = await sql`select count(*)::int as dimensoes from pitd_dimensoes`;
 
-  console.log(`Importação concluída: ${total} objetivos, ${docentes} docentes, ${dimensoes} dimensões.`);
+  const [{ contas }] = await sql`select count(*)::int as contas from pitd_utilizadores`;
+
+  console.log(
+    `Importação concluída: ${total} objetivos, ${docentes} docentes, ${dimensoes} dimensões, ` +
+      `${contas} contas de acesso (${totalContas} docentes + ${VISUALIZADORES.length} visualizadores).`,
+  );
 }
 
 principal().catch((erro) => {
