@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { MetaBadge, PageHeader, Panel, PreenchimentoBadge } from '@/components/ui';
 import { FiltrosBarra } from '@/components/FiltrosBarra';
-import { plural, truncar } from '@/lib/format';
+import { plural } from '@/lib/format';
 import { carregarVisao } from '@/lib/visao';
 import {
   escolasDe,
@@ -194,33 +194,28 @@ export default async function ObjetivosPage({ searchParams }: { searchParams: Pr
             <tbody>
               {visiveis.map((o) => (
                 <tr key={o.id}>
-                  <td className="max-w-[340px]">
+                  <td className="w-[300px]">
                     <Link href={`/objetivos/${o.id}`} className="text-ink no-underline hover:underline">
                       <span className="block text-[11px] font-semibold uppercase tracking-wide text-ink-faint">
                         {o.categoria || 'Sem categoria'}
                       </span>
-                      <span className="mt-0.5 line-clamp-2">{o.objetivo || 'Objetivo por preencher'}</span>
+                      <span className="mt-0.5 block break-words">{o.objetivo || 'Objetivo por preencher'}</span>
                     </Link>
                   </td>
-                  <td className="max-w-[190px] text-[11px] text-ink-soft">
+                  <td className="w-[150px] text-[11px] text-ink-soft">
                     <Link
                       href={`/docentes/${o.docenteChave}`}
-                      className="block truncate text-ink no-underline hover:underline"
-                      title={o.docente}
+                      className="block break-words text-ink no-underline hover:underline"
                     >
                       {o.docente}
                     </Link>
-                    <span className="block truncate text-ink-faint">{o.escola}</span>
+                    <span className="block break-words text-ink-faint">{o.escola}</span>
                   </td>
-                  <td className="max-w-[170px] text-[11px] leading-[1.4] text-ink-soft">
-                    <span className="line-clamp-2" title={o.dimensao}>
-                      {o.dimensao}
-                    </span>
+                  <td className="w-[150px] text-[11px] leading-[1.4] text-ink-soft">
+                    <span className="break-words">{o.dimensao}</span>
                   </td>
-                  <td className="max-w-[220px] text-[10px] leading-[1.4] text-ink-soft">
-                    <span className="line-clamp-2" title={o.meta || o.indicadores}>
-                      {o.meta || o.indicadores || '-'}
-                    </span>
+                  <td className="w-[220px] text-[10px] leading-[1.4] text-ink-soft">
+                    <span className="break-words">{o.meta || o.indicadores || '-'}</span>
                   </td>
                   <td>
                     <PreenchimentoBadge valor={o.preenchido} />

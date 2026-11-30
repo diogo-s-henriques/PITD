@@ -19,7 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const perfil =
     sessao.papel === 'VISUALIZADOR'
-      ? 'Visualizador · todos os processos'
+      ? 'Visualizador'
       : sessao.escola
         ? `Docente · ${sessao.escola}`
         : 'Docente';
@@ -77,6 +77,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <Sidebar groups={grupos} />
           </div>
           <div className="mt-auto flex-none border-t border-white/10 px-2.5 pb-0 pt-3 text-[10px] leading-relaxed text-[#b9c9ea]">
+            <a
+              href="https://monitorizacao-pa.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+              className="mb-3 flex items-center justify-between gap-2 rounded-md border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-semibold text-white no-underline transition-colors hover:bg-white/15"
+              title="Abrir a aplicação Plano de Atividades"
+            >
+              <span>Plano de Atividades</span>
+              <span aria-hidden className="text-[10px] text-[#b9c9ea]">
+                ↗
+              </span>
+            </a>
             <p className="font-semibold text-white/80">ISEC Lisboa</p>
           </div>
         </aside>

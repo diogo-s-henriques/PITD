@@ -71,10 +71,20 @@ export function DashboardPitd({
         mapa.set(g.chave, atual);
       }
     }
-    return [...mapa.values()]
-      .map((g) => ({ ...g, cobertura: g.total ? Math.round((g.preenchidos / g.total) * 1000) / 10 : 0 }))
-      .sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome, 'pt'));
+    const lista = [...mapa.values()].map((g) => ({
+      ...g,
+      cobertura: g.total ? Math.round((g.preenchidos / g.total) * 1000) / 10 : 0,
+    }));
+    // Por docente a ordem é alfabética; dimensões e escolas seguem o volume.
+    return tipo === 'docente'
+      ? lista.sort((a, b) => a.nome.localeCompare(b.nome, 'pt'))
+      : lista.sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome, 'pt'));
   }, [objetivos, tipo]);
+
+  const grupoAtivo = grupos.find((g) => g.chave === grupo);
+  // Com um docente selecionado não há «Limpar grupo»: basta voltar a clicar no
+  // cartão para retirar a seleção.
+  const mostrarLimpar = Boolean(grupoAtivo) && tipo !== 'docente';
 
   const filtrados = useMemo(
     () =>
@@ -90,8 +100,6 @@ export function DashboardPitd({
       }),
     [objetivos, estado, grupo, tipo],
   );
-
-  const grupoAtivo = grupos.find((g) => g.chave === grupo);
 
   function abrirExplorador(novoEstado: Estado) {
     setEstado(novoEstado);
@@ -195,17 +203,17 @@ export function DashboardPitd({
                           <span className="flex-none rounded bg-[#eef4f8] px-1.5 py-0.5 text-[10px] font-semibold text-ink-soft">
                             {o.codigo}
                           </span>
-                          <span className="min-w-0 truncate text-ink" title={o.categoria}>
+                          <span className="min-w-0 break-words text-ink">
                             {o.categoria || o.objetivo || 'Sem categoria'}
                           </span>
                         </span>
-                        <span className="mt-0.5 block truncate text-[11px] text-ink-faint md:hidden">{o.docente}</span>
+                        <span className="mt-0.5 block text-[11px] text-ink-faint md:hidden">{o.docente}</span>
                       </td>
                       <td className="hidden px-3 py-2 md:table-cell">
-                        <Link href={`/docentes/${o.docenteChave}`} className="block truncate text-xs text-ink-soft no-underline hover:underline" title={o.docente}>
+                        <Link href={`/docentes/${o.docenteChave}`} className="block break-words text-xs leading-snug text-ink-soft no-underline hover:underline">
                           {o.docente}
                         </Link>
-                        <span className="block truncate text-[11px] text-ink-faint">{o.escola}</span>
+                        <span className="block break-words text-[11px] leading-snug text-ink-faint">{o.escola}</span>
                       </td>
                       <td className="px-3 py-2">
                         <Badge tone={tomPreenchimento(o.preenchimento)}>
@@ -294,7 +302,7 @@ export function DashboardPitd({
                       }`}
                     >
                       <span className="flex items-baseline justify-between gap-2">
-                        <span className={`min-w-0 truncate text-xs ${ativo ? 'font-semibold text-ink' : 'text-ink-soft'}`}>
+                        <span className={`min-w-0 break-words text-xs leading-snug ${ativo ? 'font-semibold text-ink' : 'text-ink-soft'}`}>
                           {g.nome}
                         </span>
                         <span className="flex-none text-[11px] tabular-nums text-ink-faint">
@@ -317,7 +325,7 @@ export function DashboardPitd({
               })}
               {grupos.length === 0 ? <li className="px-3 py-4 text-sm text-ink-soft">Sem dados.</li> : null}
             </ul>
-            {grupoAtivo ? (
+            {mostrarLimpar ? (
               <div className="border-t border-line px-4 py-2">
                 <button
                   type="button"
@@ -344,7 +352,7 @@ export function DashboardPitd({
               {origens.map((o, index) => (
                 <li key={o.nome}>
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="min-w-0 truncate text-[13px] text-ink-soft" title={o.nome}>
+                    <span className="min-w-0 break-words text-[13px] leading-snug text-ink-soft">
                       {o.nome}
                     </span>
                     <span className="flex-none text-xs tabular-nums text-ink-faint">

@@ -1,10 +1,9 @@
 import Link from 'next/link';
 import { PageHeader, Panel, ProgressBar } from '@/components/ui';
 import { FiltrosBarra } from '@/components/FiltrosBarra';
-import { Kpi } from '@/components/charts';
-import { normalizar, numero, percentagem, plural } from '@/lib/format';
+import { normalizar, percentagem, plural } from '@/lib/format';
 import { carregarVisao } from '@/lib/visao';
-import { escolasDe, porDocente, resumo, um, type RawParams } from '@/lib/pitd';
+import { escolasDe, porDocente, um, type RawParams } from '@/lib/pitd';
 
 export const metadata = { title: 'Docentes' };
 export const dynamic = 'force-dynamic';
@@ -27,7 +26,6 @@ export default async function DocentesPage({ searchParams }: { searchParams: Pro
     grupos = [...grupos].sort((a, b) => b.metasQuantificadas - a.metasQuantificadas || a.nome.localeCompare(b.nome, 'pt'));
   }
 
-  const r = resumo(objetivos);
   const escolaDoDocente = new Map(docentes.map((d) => [d.chave, d.escola]));
 
   return (
@@ -40,13 +38,6 @@ export default async function DocentesPage({ searchParams }: { searchParams: Pro
           </Link>
         }
       />
-
-      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Docentes" value={docentes.length} />
-        <Kpi label="Objetivos no PITD" value={numero(r.total)} />
-        <Kpi label="Objetivos preenchidos" value={`${numero(r.preenchidos)} de ${numero(r.total)}`} accent />
-        <Kpi label="Metas quantificadas" value={`${numero(r.metasQuantificadas)} de ${numero(r.total)}`} />
-      </div>
 
       <FiltrosBarra
         acao="/docentes"
@@ -76,7 +67,7 @@ export default async function DocentesPage({ searchParams }: { searchParams: Pro
             value: ordenar,
             secundario: true,
             opcoes: [
-              { value: '', label: 'Ordem do PITD' },
+              { value: '', label: 'Ordem alfabética' },
               { value: 'cobertura', label: 'Menor preenchimento' },
               { value: 'metas', label: 'Mais metas quantificadas' },
             ],

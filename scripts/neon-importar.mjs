@@ -130,9 +130,20 @@ function partesNome(nome) {
 }
 
 /**
+ * Emails confirmados manualmente, por não seguirem a regra (ou por a regra
+ * gerar endereços que não correspondem ao endereço real da pessoa).
+ * Chave: nome completo normalizado sem partículas.
+ */
+const EMAILS_CONFIRMADOS = new Map([
+  ['carlos bruno saramago santos', 'carlos.saramago'],
+  ['carlos manuel ferreira pereira santos', 'carlos.santos'],
+]);
+
+/**
  * Email institucional: primeironome.ultimonome@iseclisboa.pt. Em caso de
  * colisão (dois docentes com o mesmo primeiro e último nome), acrescenta-se o
  * segundo nome: primeironome.segundonome.ultimonome@iseclisboa.pt.
+ * Os emails em EMAILS_CONFIRMADOS prevalecem sobre a regra.
  */
 function gerarEmails(docentes) {
   const bases = docentes.map((d) => {
@@ -145,7 +156,8 @@ function gerarEmails(docentes) {
   const usados = new Set();
   return bases.map(({ docente, partes, base }) => {
     const ultimo = partes[partes.length - 1];
-    let local = contagem.get(base) > 1 && partes.length > 2 ? `${partes[0]}.${partes[1]}.${ultimo}` : base;
+    const confirmado = EMAILS_CONFIRMADOS.get(partes.join(' '));
+    let local = confirmado ?? (contagem.get(base) > 1 && partes.length > 2 ? `${partes[0]}.${partes[1]}.${ultimo}` : base);
     let sufixo = 2;
     while (usados.has(local)) local = `${base}${sufixo++}`;
     usados.add(local);
@@ -194,6 +206,14 @@ async function semearUtilizadores(sql) {
       parametros,
     );
   }
+
+  // Remove contas de docente que já não correspondem a um email gerado (por
+  // exemplo, depois de corrigir o endereço de alguém).
+  await sql.query(
+    `delete from pitd_utilizadores
+     where papel = 'DOCENTE' and not (email = any($1::text[]))`,
+    [docentes.map((d) => d.email)],
+  );
 
   return docentes.length;
 }

@@ -33,7 +33,7 @@ regenera o JSON e substitui o conteúdo das tabelas. O conjunto importado tem:
 - os títulos das dimensões B e C são uniformizados entre escolas (por exemplo,
   «B) Investigação» → «B) Investigação e Internacionalização»);
 - as colunas «Realizado» e «Cumprido?» estão vazias no ficheiro, pelo que a aplicação não
-  apresenta percentagens de execução — apenas o estado de preenchimento e a existência de meta
+  apresenta percentagens de execução - apenas o estado de preenchimento e a existência de meta
   quantificada.
 
 ## Acesso
@@ -41,10 +41,11 @@ regenera o JSON e substitui o conteúdo das tabelas. O conjunto importado tem:
 A entrada é feita por Google Sign-In, restrito ao domínio `iseclisboa.pt`, e só para as contas
 registadas na tabela `pitd_utilizadores`:
 
-- **DOCENTE** — vê apenas os objetivos associados ao seu registo. O email segue a regra
-  `primeironome.ultimonome@iseclisboa.pt`; quando dois docentes colidem, acrescenta-se o segundo
-  nome (`carlos.bruno.santos@…`, `carlos.manuel.santos@…`).
-- **VISUALIZADOR** — vê todos os processos, em modo de consulta. Contas iniciais:
+- **DOCENTE** - vê apenas os objetivos associados ao seu registo. O email segue a regra
+  `primeironome.ultimonome@iseclisboa.pt`. As colisões e endereços confirmados manualmente estão em
+  `EMAILS_CONFIRMADOS` (`scripts/neon-importar.mjs`): por exemplo
+  `carlos.saramago@iseclisboa.pt` e `carlos.santos@iseclisboa.pt`.
+- **VISUALIZADOR** - vê todos os processos, em modo de consulta. Contas iniciais:
   `tania.carraquico@iseclisboa.pt` e `diogo.henriques@iseclisboa.pt`.
 
 As contas são semeadas por `npm run db:importar` (não sobrescreve papéis existentes). Para ativar o

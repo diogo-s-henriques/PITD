@@ -58,13 +58,24 @@ export function Kpi({
 }) {
   const body = (
     <div
-      className={`panel h-full px-4 py-3 ${
-        accent ? 'border-l-[3px] border-l-primary-700' : 'border-l-[3px] border-l-primary-500'
-      } ${href ? 'transition-colors hover:bg-[#f8fbfd]' : ''}`}
+      className={`panel relative h-full overflow-hidden rounded-xl px-4 py-3.5 ${
+        href ? 'transition-colors hover:border-primary-300 hover:bg-[#f8fbfd]' : ''
+      }`}
     >
-      <p className="eyebrow">{label}</p>
-      <p className="kpi-value mt-2">{value}</p>
-      {children}
+      {/* Canto com a cor do cartão: sinaliza o indicador sem uma barra lateral. */}
+      <span
+        aria-hidden
+        className={`absolute -right-4 -top-4 h-12 w-12 rounded-full ${accent ? 'bg-primary-100' : 'bg-[#eef4f8]'}`}
+      />
+      <span
+        aria-hidden
+        className={`absolute right-2 top-2 h-1.5 w-1.5 rounded-full ${accent ? 'bg-primary-600' : 'bg-primary-400'}`}
+      />
+      <div className="relative">
+        <p className="eyebrow">{label}</p>
+        <p className="kpi-value mt-2">{value}</p>
+        {children}
+      </div>
     </div>
   );
   return href ? (
@@ -111,7 +122,7 @@ export function BarList({
         const inner = (
           <>
             <div className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0 truncate text-[13px] text-ink-soft" title={item.label}>
+              <span className="min-w-0 break-words text-[13px] leading-snug text-ink-soft">
                 {item.label}
               </span>
               <span className="flex-none text-xs tabular-nums text-ink-faint">
@@ -180,7 +191,7 @@ export function GroupedBars({
           const content = (
             <>
               <div className="flex items-baseline justify-between gap-4">
-                <span className="truncate text-[13px] text-ink-soft">{item.label}</span>
+                <span className="break-words text-[13px] leading-snug text-ink-soft">{item.label}</span>
                 <span className="flex-none text-xs tabular-nums text-ink-faint">
                   {numeroLocal(item.a, decimais)}
                   {unidade} <span className="mx-1 text-line-strong">|</span> {numeroLocal(item.b, decimais)}
@@ -284,7 +295,7 @@ export function Donut({
             <>
               <span className="flex min-w-0 items-center gap-2 text-[13px] text-ink-soft">
                 <span className="h-2.5 w-2.5 flex-none" style={{ background: d.color ?? PALETTE[i % PALETTE.length] }} />
-                <span className="truncate">{d.label}</span>
+                <span className="break-words">{d.label}</span>
               </span>
               <span className="flex-none text-xs tabular-nums text-ink-faint">
                 <span className="font-semibold text-ink">{d.value}</span> · {pct}%

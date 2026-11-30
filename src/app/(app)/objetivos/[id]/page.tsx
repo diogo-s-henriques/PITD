@@ -8,7 +8,6 @@ import {
   Panel,
   PreenchimentoBadge,
 } from '@/components/ui';
-import { itensMeta } from '@/lib/format';
 import { carregarVisao } from '@/lib/visao';
 import { obterObjetivo, objetivoAnterior, objetivoSeguinte } from '@/lib/pitd';
 
@@ -29,7 +28,6 @@ export default async function ObjetivoPage({ params }: { params: Promise<{ id: s
 
   const anterior = objetivoAnterior(objetivos, objetivo.id);
   const seguinte = objetivoSeguinte(objetivos, objetivo.id);
-  const meta = itensMeta(objetivo.meta);
 
   return (
     <div>
@@ -84,19 +82,9 @@ export default async function ObjetivoPage({ params }: { params: Promise<{ id: s
 
               <div className="mt-4 border-t border-line pt-3">
                 <p className="eyebrow">Meta</p>
-                {meta.length === 0 ? (
-                  <p className="mt-1 text-sm text-ink-soft">Sem meta definida.</p>
-                ) : meta.length === 1 ? (
-                  <p className="mt-1 break-words text-sm leading-relaxed text-ink">{meta[0]}</p>
-                ) : (
-                  <ul className="mt-1 list-disc space-y-1 pl-4 text-sm leading-relaxed text-ink">
-                    {meta.map((item, indice) => (
-                      <li key={`${indice}-${item}`} className="break-words">
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-ink">
+                  {objetivo.meta || 'Sem meta definida.'}
+                </p>
               </div>
 
               {objetivo.observacoes ? (

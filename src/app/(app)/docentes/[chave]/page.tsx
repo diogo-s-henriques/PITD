@@ -102,23 +102,15 @@ export default async function DocentePage({ params }: { params: Promise<{ chave:
                     {lista.map((o) => (
                       <tr key={o.id}>
                         <td className="text-[11px] leading-[1.4]">
-                          <Link
-                            href={`/objetivos/${o.id}`}
-                            className="text-ink no-underline hover:underline"
-                            title={o.categoria}
-                          >
-                            <span className="line-clamp-2">{o.categoria || '-'}</span>
+                          <Link href={`/objetivos/${o.id}`} className="text-ink no-underline hover:underline">
+                            <span className="break-words">{o.categoria || '-'}</span>
                           </Link>
                         </td>
-                        <td className="max-w-[340px] text-[11px] leading-[1.4] text-ink-soft">
-                          <span className="line-clamp-2" title={o.objetivo}>
-                            {o.objetivo || 'Objetivo por preencher'}
-                          </span>
+                        <td className="text-[11px] leading-[1.4] text-ink-soft">
+                          <span className="break-words">{o.objetivo || 'Objetivo por preencher'}</span>
                         </td>
-                        <td className="max-w-[220px] text-[10px] leading-[1.4] text-ink-soft">
-                          <span className="line-clamp-2" title={o.meta}>
-                            {o.meta || '-'}
-                          </span>
+                        <td className="text-[10px] leading-[1.4] text-ink-soft">
+                          <span className="break-words">{o.meta || '-'}</span>
                         </td>
                         <td>
                           <PreenchimentoBadge valor={o.preenchido} />

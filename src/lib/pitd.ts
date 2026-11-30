@@ -226,11 +226,13 @@ export function porDimensao(base: Objetivo[], dimensoes: Dimensao[]): Grupo[] {
 }
 
 export function porDocente(base: Objetivo[]): Grupo[] {
+  // A lista de docentes é alfabética: ninguém fica destacado por ter mais
+  // objetivos. Quem quiser outra ordem usa os controlos da página.
   return agrupar(
     base,
     (o) => o.docenteChave,
     (o) => o.docente,
-  );
+  ).sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
 }
 
 export function porEscola(base: Objetivo[]): Grupo[] {
