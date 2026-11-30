@@ -1,17 +1,11 @@
 import Link from 'next/link';
 import { PageHeader } from '@/components/ui';
 import { TabelaDocentes } from '@/components/TabelaDocentes';
-import {
-  Dimensoes,
-  MapaCalor,
-  OrigemMetas,
-  Panorama,
-  Pendencias,
-} from '@/components/estatisticas';
+import { Dimensoes, MapaCalor, Panorama, Pendencias } from '@/components/estatisticas';
 
 import { carregarVisao } from '@/lib/visao';
 import { metaEstado, preenchimentoEstado } from '@/lib/status';
-import { origensDe, porDimensao, porDocente, porEscola, resumo } from '@/lib/pitd';
+import { porDimensao, porDocente, porEscola, resumo } from '@/lib/pitd';
 
 export const metadata = { title: 'Estatísticas' };
 export const dynamic = 'force-dynamic';
@@ -22,7 +16,6 @@ export default async function EstatisticasPage() {
   const dimensao = porDimensao(objetivos, dimensoes);
   const docentesGrupos = porDocente(objetivos);
   const escolas = porEscola(objetivos).map((e) => e.nome);
-  const origens = origensDe(objetivos);
 
   const chaveDimensao = new Map(dimensoes.map((d) => [d.nome, d.chave]));
   const mapa = new Map<string, { total: number; preenchidos: number; metas: number }>();
@@ -64,10 +57,6 @@ export default async function EstatisticasPage() {
         </div>
         <div className="lg:col-span-5">
           <Pendencias grupos={docentesGrupos} />
-        </div>
-
-        <div className="lg:col-span-12">
-          <OrigemMetas origens={origens} total={r.total} />
         </div>
 
         <div className="overflow-hidden rounded-xl border border-[#e3eaf0] bg-white shadow-[0_1px_2px_rgba(16,42,64,0.05)] lg:col-span-12">
